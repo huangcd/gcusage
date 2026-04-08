@@ -159,6 +159,10 @@ export interface SessionData {
   copilotVersion?: string
   outputTokens: number
   estimatedInputTokens: number
+  /** Cache read tokens (Claude Code) — much cheaper than regular input */
+  cacheReadTokens?: number
+  /** Cache creation tokens (Claude Code) — slightly more expensive than input */
+  cacheCreationTokens?: number
   userMessages: number
   assistantMessages: number
   toolCalls: number

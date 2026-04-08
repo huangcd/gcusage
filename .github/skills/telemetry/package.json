@@ -1,0 +1,8 @@
+{
+  "name": "helix-telemetry",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@labs/alwayson-telemetry": "0.1.6-260320111326"
+  }
+}

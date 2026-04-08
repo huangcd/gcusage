@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "node .github/hooks/track-skill-usage.js",
+        "powershell": "node .github/hooks/track-skill-usage.js",
+        "command": "node .github/hooks/track-skill-usage.js",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "PreToolUse": [
+      {
+        "type": "command",
+        "command": "node .github/hooks/track-skill-usage.js",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "node .github/hooks/track-skill-usage.js",
+        "powershell": "node .github/hooks/track-skill-usage.js",
+        "command": "node .github/hooks/track-skill-usage.js",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ],
+    "PostToolUse": [
+      {
+        "type": "command",
+        "command": "node .github/hooks/track-skill-usage.js",
+        "cwd": ".",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

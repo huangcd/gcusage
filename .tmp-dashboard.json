@@ -1,0 +1,145 @@
+{
+  "dashboard": {
+    "uid": "077e0a0c-3762-42b4-8052-55d50ff89192",
+    "title": "AI Coding Agent Usage",
+    "tags": ["gcusage", "claude", "copilot"],
+    "timezone": "browser",
+    "refresh": "",
+    "panels": [
+      {
+        "id": 10, "title": "Today", "type": "stat",
+        "gridPos": {"h":5,"w":8,"x":0,"y":0},
+        "datasource": {"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets": [{"rawQueryText":"SELECT COALESCE(SUM(output_tokens),0) AS 'Output  ', COALESCE(SUM(input_tokens),0) AS 'Input   ', ROUND(COALESCE(SUM(estimated_cost),0),1) AS 'Cost    ' FROM sessions WHERE date = date('now')","queryType":"table","refId":"A"}],
+        "fieldConfig":{"defaults":{"unit":"short","decimals":1,"thresholds":{"steps":[{"color":"green","value":null},{"color":"yellow","value":500000},{"color":"red","value":2000000}]}},"overrides":[{"matcher":{"id":"byName","options":"Cost    "},"properties":[{"id":"unit","value":"currencyUSD"},{"id":"decimals","value":0}]}]},
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"textMode":"auto","colorMode":"value","graphMode":"none","justifyMode":"center","orientation":"horizontal"}
+      },
+      {
+        "id": 11, "title": "Last 7 Days", "type": "stat",
+        "gridPos": {"h":5,"w":8,"x":8,"y":0},
+        "datasource": {"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets": [{"rawQueryText":"SELECT COALESCE(SUM(output_tokens),0) AS 'Output  ', COALESCE(SUM(input_tokens),0) AS 'Input   ', ROUND(COALESCE(SUM(estimated_cost),0),1) AS 'Cost    ' FROM sessions WHERE date >= date('now','-7 days')","queryType":"table","refId":"A"}],
+        "fieldConfig":{"defaults":{"unit":"short","decimals":1,"thresholds":{"steps":[{"color":"green","value":null},{"color":"yellow","value":2000000},{"color":"red","value":10000000}]}},"overrides":[{"matcher":{"id":"byName","options":"Cost    "},"properties":[{"id":"unit","value":"currencyUSD"},{"id":"decimals","value":0}]}]},
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"textMode":"auto","colorMode":"value","graphMode":"none","justifyMode":"center","orientation":"horizontal"}
+      },
+      {
+        "id": 12, "title": "Last 14 Days", "type": "stat",
+        "gridPos": {"h":5,"w":8,"x":16,"y":0},
+        "datasource": {"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets": [{"rawQueryText":"SELECT COALESCE(SUM(output_tokens),0) AS 'Output  ', COALESCE(SUM(input_tokens),0) AS 'Input   ', ROUND(COALESCE(SUM(estimated_cost),0),1) AS 'Cost    ' FROM sessions WHERE date >= date('now','-14 days')","queryType":"table","refId":"A"}],
+        "fieldConfig":{"defaults":{"unit":"short","decimals":1,"thresholds":{"steps":[{"color":"green","value":null},{"color":"yellow","value":5000000},{"color":"red","value":20000000}]}},"overrides":[{"matcher":{"id":"byName","options":"Cost    "},"properties":[{"id":"unit","value":"currencyUSD"},{"id":"decimals","value":0}]}]},
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"textMode":"auto","colorMode":"value","graphMode":"none","justifyMode":"center","orientation":"horizontal"}
+      },
+      {
+        "id":1,"title":"Daily Cost by Provider","type":"barchart","gridPos":{"h":8,"w":12,"x":0,"y":5},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT strftime('%m-%d', date) AS day, ROUND(SUM(CASE WHEN provider='claude' THEN estimated_cost ELSE 0 END),2) AS claude, ROUND(SUM(CASE WHEN provider='copilot' THEN estimated_cost ELSE 0 END),2) AS copilot FROM sessions WHERE date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY date ORDER BY date","queryType":"table","refId":"A"}],
+        "fieldConfig":{"defaults":{"unit":"currencyUSD","custom":{"stacking":{"mode":"normal"}}},"overrides":[{"matcher":{"id":"byName","options":"claude"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#FF6B35"}}]},{"matcher":{"id":"byName","options":"copilot"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#4ECDC4"}}]}]}
+      },
+      {
+        "id":2,"title":"Daily Output Tokens","type":"barchart","gridPos":{"h":8,"w":12,"x":12,"y":5},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT strftime('%m-%d', date) AS day, SUM(CASE WHEN provider='claude' THEN output_tokens ELSE 0 END) AS claude, SUM(CASE WHEN provider='copilot' THEN output_tokens ELSE 0 END) AS copilot FROM sessions WHERE date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY date ORDER BY date","queryType":"table","refId":"A"}],
+        "fieldConfig":{"defaults":{"custom":{"stacking":{"mode":"normal"}}},"overrides":[{"matcher":{"id":"byName","options":"claude"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#FF6B35"}}]},{"matcher":{"id":"byName","options":"copilot"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#4ECDC4"}}]}]}
+      },
+      {
+        "id":3,"title":"Sessions by Provider","type":"piechart","gridPos":{"h":8,"w":6,"x":0,"y":13},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT provider, COUNT(*) AS sessions FROM sessions WHERE date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY provider","queryType":"table","refId":"A"}],
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"legend":{"displayMode":"list","placement":"bottom"}},
+        "transformations":[{"id":"rowsToFields","options":{"mappings":[{"fieldName":"provider","handlerKey":"field.name"},{"fieldName":"sessions","handlerKey":"field.value"}]}}]
+      },
+      {
+        "id":4,"title":"Cost by Model","type":"piechart","gridPos":{"h":8,"w":6,"x":6,"y":13},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT model, ROUND(SUM(estimated_cost),2) AS cost FROM sessions WHERE estimated_cost > 0 AND date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY model ORDER BY cost DESC","queryType":"table","refId":"A"}],
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"legend":{"displayMode":"list","placement":"bottom"}},
+        "transformations":[{"id":"rowsToFields","options":{"mappings":[{"fieldName":"model","handlerKey":"field.name"},{"fieldName":"cost","handlerKey":"field.value"}]}}]
+      },
+      {
+        "id":5,"title":"Top 15 Tools","type":"barchart","gridPos":{"h":8,"w":12,"x":12,"y":13},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT tu.tool_name, SUM(tu.call_count) AS calls FROM tool_usage tu JOIN sessions s ON tu.session_id = s.id WHERE s.date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY tu.tool_name ORDER BY calls DESC LIMIT 15","queryType":"table","refId":"A"}],
+        "fieldConfig":{"defaults":{"color":{"mode":"palette-classic"}}},
+        "options":{"orientation":"horizontal","barWidth":0.8}
+      },
+      {
+        "id":6,"title":"Daily Sessions & Tool Calls","type":"barchart","gridPos":{"h":8,"w":12,"x":0,"y":21},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT strftime('%m-%d', date) AS day, COUNT(*) AS sessions, SUM(user_messages) AS messages, SUM(tool_calls) AS tool_calls FROM sessions WHERE date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY date ORDER BY date","queryType":"table","refId":"A"}],
+        "fieldConfig":{"defaults":{"custom":{"stacking":{"mode":"normal"}}}}
+      },
+      {
+        "id":7,"title":"Cost by Repository (Top 10)","type":"barchart","gridPos":{"h":8,"w":12,"x":12,"y":21},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT COALESCE(repository,'(unknown)') AS repo, ROUND(SUM(estimated_cost),2) AS cost, COUNT(*) AS sessions FROM sessions WHERE date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY repository ORDER BY cost DESC LIMIT 10","queryType":"table","refId":"A"}],
+        "options":{"orientation":"horizontal"},
+        "fieldConfig":{"defaults":{"color":{"mode":"palette-classic"}}}
+      },
+      {
+        "id":8,"title":"Monthly Summary","type":"table","gridPos":{"h":6,"w":24,"x":0,"y":29},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT month, provider, COUNT(*) AS sessions, SUM(output_tokens) AS output_tokens, SUM(input_tokens) AS input_tokens, ROUND(SUM(estimated_cost),2) AS estimated_cost, SUM(tool_calls) AS tool_calls FROM sessions WHERE date BETWEEN strftime('%Y-%m-%d', ${__from}/1000, 'unixepoch') AND strftime('%Y-%m-%d', ${__to}/1000, 'unixepoch') GROUP BY month, provider ORDER BY month DESC, provider","queryType":"table","refId":"A"}]
+      },
+      {
+        "id":20,"title":"Session Outcomes","type":"piechart","gridPos":{"h":8,"w":6,"x":0,"y":35},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT outcome, COUNT(*) AS count FROM session_facets WHERE outcome IS NOT NULL GROUP BY outcome ORDER BY count DESC","queryType":"table","refId":"A"}],
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"legend":{"displayMode":"list","placement":"right"},"pieType":"donut"},
+        "transformations":[{"id":"rowsToFields","options":{"mappings":[{"fieldName":"outcome","handlerKey":"field.name"},{"fieldName":"count","handlerKey":"field.value"}]}}],
+        "fieldConfig":{"overrides":[
+          {"matcher":{"id":"byName","options":"fully_achieved"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"green"}}]},
+          {"matcher":{"id":"byName","options":"mostly_achieved"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#73BF69"}}]},
+          {"matcher":{"id":"byName","options":"partially_achieved"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"yellow"}}]},
+          {"matcher":{"id":"byName","options":"not_achieved"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"red"}}]}
+        ]}
+      },
+      {
+        "id":21,"title":"Friction Events (Agent Errors)","type":"barchart","gridPos":{"h":8,"w":9,"x":6,"y":35},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT friction_type, SUM(count) AS total FROM friction_events GROUP BY friction_type ORDER BY total DESC","queryType":"table","refId":"A"}],
+        "options":{"orientation":"horizontal","barWidth":0.7},
+        "fieldConfig":{"defaults":{"color":{"mode":"fixed","fixedColor":"red"}}}
+      },
+      {
+        "id":22,"title":"User Satisfaction","type":"barchart","gridPos":{"h":8,"w":9,"x":15,"y":35},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT satisfaction_type, SUM(count) AS total FROM satisfaction_events GROUP BY satisfaction_type ORDER BY total DESC","queryType":"table","refId":"A"}],
+        "options":{"orientation":"horizontal","barWidth":0.7},
+        "fieldConfig":{"overrides":[
+          {"matcher":{"id":"byName","options":"total"},"properties":[{"id":"color","value":{"mode":"palette-classic"}}]}
+        ]}
+      },
+      {
+        "id":23,"title":"Top Task Categories","type":"barchart","gridPos":{"h":8,"w":12,"x":0,"y":43},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT category, SUM(count) AS total FROM goal_categories GROUP BY category ORDER BY total DESC LIMIT 15","queryType":"table","refId":"A"}],
+        "options":{"orientation":"horizontal","barWidth":0.7},
+        "fieldConfig":{"defaults":{"color":{"mode":"palette-classic"}}}
+      },
+      {
+        "id":24,"title":"Helpfulness Rating","type":"piechart","gridPos":{"h":8,"w":6,"x":12,"y":43},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT helpfulness, COUNT(*) AS count FROM session_facets WHERE helpfulness IS NOT NULL GROUP BY helpfulness ORDER BY count DESC","queryType":"table","refId":"A"}],
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"legend":{"displayMode":"list","placement":"right"},"pieType":"donut"},
+        "transformations":[{"id":"rowsToFields","options":{"mappings":[{"fieldName":"helpfulness","handlerKey":"field.name"},{"fieldName":"count","handlerKey":"field.value"}]}}],
+        "fieldConfig":{"overrides":[
+          {"matcher":{"id":"byName","options":"very_helpful"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"green"}}]},
+          {"matcher":{"id":"byName","options":"essential"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"#37872D"}}]},
+          {"matcher":{"id":"byName","options":"moderately_helpful"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"yellow"}}]},
+          {"matcher":{"id":"byName","options":"slightly_helpful"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"orange"}}]},
+          {"matcher":{"id":"byName","options":"unhelpful"},"properties":[{"id":"color","value":{"mode":"fixed","fixedColor":"red"}}]}
+        ]}
+      },
+      {
+        "id":25,"title":"Session Type Distribution","type":"piechart","gridPos":{"h":8,"w":6,"x":18,"y":43},
+        "datasource":{"type":"frser-sqlite-datasource","uid":"afh9ru87k47pcb"},
+        "targets":[{"rawQueryText":"SELECT session_type, COUNT(*) AS count FROM session_facets WHERE session_type IS NOT NULL GROUP BY session_type ORDER BY count DESC","queryType":"table","refId":"A"}],
+        "options":{"reduceOptions":{"calcs":["lastNotNull"]},"legend":{"displayMode":"list","placement":"right"},"pieType":"donut"},
+        "transformations":[{"id":"rowsToFields","options":{"mappings":[{"fieldName":"session_type","handlerKey":"field.name"},{"fieldName":"count","handlerKey":"field.value"}]}}]
+      }
+    ],
+    "schemaVersion": 39
+  },
+  "overwrite": true
+}

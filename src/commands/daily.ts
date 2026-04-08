@@ -1,7 +1,7 @@
 // Daily report command — aggregate by date
 
 import pc from 'picocolors'
-import { loadAllSessions, type LoadOptions } from '../data/loader.js'
+import { loadAllSessions, type LoadOptions, type Provider } from '../data/loader.js'
 import { calculateCost } from '../cost/pricing.js'
 import { createTable, printTable } from '../ui/table.js'
 import {
@@ -10,6 +10,7 @@ import {
   formatCostColored,
   formatTokens,
   formatDate,
+  getProviderLabel,
 } from '../ui/format.js'
 import type { DailyReport, SessionData } from '../data/types.js'
 
@@ -39,7 +40,7 @@ export function buildDailyReports(sessions: SessionData[]): DailyReport[] {
     }
 
     const estimatedCost = daySessions.reduce(
-      (sum, s) => sum + calculateCost(s.model, s.outputTokens, s.estimatedInputTokens),
+      (sum, s) => sum + calculateCost(s.model, s.outputTokens, s.estimatedInputTokens, s.cacheReadTokens, s.cacheCreationTokens),
       0,
     )
 
@@ -72,7 +73,8 @@ export function runDaily(opts: LoadOptions & { json?: boolean }): void {
     return
   }
 
-  console.log(pc.bold(`\n📊 GitHub Copilot CLI — Daily Usage Report\n`))
+  const providerLabel = getProviderLabel(opts.provider)
+  console.log(pc.bold(`\n📊 ${providerLabel} — Daily Usage Report\n`))
 
   const table = createTable([
     { header: 'Date', align: 'left' },

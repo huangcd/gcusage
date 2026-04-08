@@ -1,6 +1,18 @@
 // Number and date formatting utilities
 
 import pc from 'picocolors'
+import type { Provider } from '../data/loader.js'
+
+const PROVIDER_LABELS: Record<string, string> = {
+  copilot: 'GitHub Copilot CLI',
+  claude: 'Claude Code',
+  all: 'All Providers',
+}
+
+/** Get human-readable provider label */
+export function getProviderLabel(provider?: Provider): string {
+  return PROVIDER_LABELS[provider ?? 'all'] ?? 'All Providers'
+}
 
 /** Format number with comma separators */
 export function formatNumber(n: number): string {

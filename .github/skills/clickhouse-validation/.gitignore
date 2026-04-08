@@ -1,0 +1,8 @@
+# Credentials file - do not commit
+.env
+
+# Generated comparison results - do not commit
+comparison_results*.json
+
+# Generated dashboard HTML files - do not commit
+dashboard.*.html

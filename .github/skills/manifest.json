@@ -1,0 +1,70 @@
+{
+  "cliVersion": "0.6.2",
+  "installedAt": "2026-03-27T09:56:52.255Z",
+  "skills": {
+    "telemetry": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.255Z"
+    },
+    "alwayson-dev": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.303Z"
+    },
+    "azure-devops": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.364Z"
+    },
+    "clickhouse-validation": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.446Z"
+    },
+    "nitro-test": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.488Z"
+    },
+    "skill-authoring": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.524Z"
+    },
+    "udm-dimension-creation": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.548Z"
+    },
+    "dimension-value-management": {
+      "version": "1.0.1",
+      "installedAt": "2026-03-27T09:56:52.570Z"
+    },
+    "oncall-automation": {
+      "version": "2.0.0",
+      "installedAt": "2026-03-27T09:56:52.593Z"
+    },
+    "agile-metric-dependency-tracing": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.618Z"
+    },
+    "agile-to-udm": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.639Z"
+    },
+    "data-onboarding": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.672Z"
+    },
+    "esa-update": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.709Z"
+    },
+    "flow-control": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.740Z"
+    },
+    "nitro-v2-authoring": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.946Z"
+    },
+    "data-validation": {
+      "version": "1.0.0",
+      "installedAt": "2026-03-27T09:56:52.970Z"
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { homedir } from 'node:os'
 import YAML from 'yaml'
 import { estimateInputTokens } from '../cost/pricing.js'
+import { loadClaudeSessions } from './claude-loader.js'
 import type {
   CopilotEvent,
   SessionData,
@@ -161,17 +162,23 @@ export function aggregateSession(
   }
 }
 
+export type Provider = 'copilot' | 'claude' | 'all'
+
 export interface LoadOptions {
   /** Custom Copilot directory path */
   copilotDir?: string
+  /** Custom Claude directory path */
+  claudeDir?: string
+  /** Which provider to load data from (default: 'all') */
+  provider?: Provider
   /** Only load sessions since this date */
   since?: Date
   /** Only load sessions until this date */
   until?: Date
 }
 
-/** Load all sessions and return aggregated data */
-export function loadAllSessions(opts: LoadOptions = {}): SessionData[] {
+/** Load Copilot sessions only */
+export function loadCopilotSessions(opts: LoadOptions = {}): SessionData[] {
   const sessionDirs = listSessionDirs(opts.copilotDir)
   const sessions: SessionData[] = []
 
@@ -186,6 +193,71 @@ export function loadAllSessions(opts: LoadOptions = {}): SessionData[] {
     if (opts.until && session.startTime > opts.until) continue
 
     sessions.push(session)
+  }
+
+  return sessions.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+}
+
+/**
+ * Compute average input tokens per assistant message from Claude sessions.
+ * Used to estimate Copilot input tokens (which are not recorded locally).
+ */
+function computeClaudeInputPerMessage(claudeSessions: SessionData[]): number {
+  let totalInput = 0
+  let totalMessages = 0
+  for (const s of claudeSessions) {
+    if (s.assistantMessages > 0) {
+      totalInput += s.estimatedInputTokens
+      totalMessages += s.assistantMessages
+    }
+  }
+  // Default: ~250K tokens/msg if no Claude data available
+  return totalMessages > 0 ? totalInput / totalMessages : 250_000
+}
+
+/**
+ * Backfill Copilot sessions with estimated input tokens derived from Claude's
+ * observed input-per-message ratio. Copilot CLI only records output tokens locally,
+ * so input must be estimated for fair cross-provider comparison.
+ */
+function backfillCopilotInput(
+  copilotSessions: SessionData[],
+  avgInputPerMsg: number,
+): void {
+  for (const s of copilotSessions) {
+    if (s.assistantMessages > 0) {
+      s.estimatedInputTokens = Math.round(s.assistantMessages * avgInputPerMsg)
+    }
+  }
+}
+
+/** Load all sessions from selected provider(s) */
+export function loadAllSessions(opts: LoadOptions = {}): SessionData[] {
+  const provider = opts.provider ?? 'all'
+  let sessions: SessionData[] = []
+
+  // Always load Claude first to get input/msg ratio for Copilot estimation
+  let claudeSessions: SessionData[] = []
+  if (provider === 'claude' || provider === 'all') {
+    claudeSessions = loadClaudeSessions(opts)
+    sessions.push(...claudeSessions)
+  }
+
+  if (provider === 'copilot' || provider === 'all') {
+    const copilotSessions = loadCopilotSessions(opts)
+
+    // Backfill Copilot input tokens using Claude's ratio
+    // If no Claude data, also try loading Claude (without date filter) just for the ratio
+    let avgInputPerMsg: number
+    if (claudeSessions.length > 0) {
+      avgInputPerMsg = computeClaudeInputPerMessage(claudeSessions)
+    } else {
+      const allClaude = loadClaudeSessions({})
+      avgInputPerMsg = computeClaudeInputPerMessage(allClaude)
+    }
+    backfillCopilotInput(copilotSessions, avgInputPerMsg)
+
+    sessions.push(...copilotSessions)
   }
 
   return sessions.sort((a, b) => a.startTime.getTime() - b.startTime.getTime())

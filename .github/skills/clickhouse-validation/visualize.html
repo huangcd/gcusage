@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NRT Pulse vs Fast Pipeline Comparison</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 2rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        label {
+            color: #aaa;
+        }
+        select, input[type="file"] {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #2a2a4a;
+            color: #fff;
+            cursor: pointer;
+        }
+        select:hover, input[type="file"]:hover {
+            border-color: #00d4ff;
+        }
+        .chart-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        .stat-label {
+            color: #888;
+            font-size: 0.9rem;
+        }
+        .stat-positive { color: #00ff88; }
+        .stat-negative { color: #ff4757; }
+        .stat-neutral { color: #00d4ff; }
+        .legend-custom {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .legend-color {
+            width: 20px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        .nrt-color { background: #00d4ff; }
+        .fast-color { background: #ff6b6b; }
+        .diff-color { background: #ffd93d; }
+        .table-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        th {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            font-weight: 600;
+        }
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .drop-zone {
+            border: 2px dashed #444;
+            border-radius: 16px;
+            padding: 60px;
+            text-align: center;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.05);
+        }
+        .drop-zone-text {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 NRT Pulse vs Fast Pipeline</h1>
+        <p class="subtitle">ClickHouse Validation - Metric Comparison Dashboard</p>
+
+        <div id="fileSelectZone" class="controls" style="margin-bottom: 20px;">
+            <div class="control-group">
+                <label for="resultFileSelect">📁 Result File:</label>
+                <select id="resultFileSelect">
+                    <option value="">-- Select a file --</option>
+                </select>
+            </div>
+            <div class="control-group">
+                <span style="color: #666;">or</span>
+            </div>
+            <div class="control-group">
+                <label for="fileInput" style="cursor: pointer; color: #00d4ff;">📂 Browse local file</label>
+                <input type="file" id="fileInput" accept=".json" style="display: none;">
+            </div>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+            <p class="drop-zone-text">
+                📁 Drop your JSON results here<br>
+                <small>or use the selector above</small>
+            </p>
+        </div>
+
+        <div id="dashboard" class="hidden">
+            <div class="controls">
+                <div class="control-group">
+                    <label for="dimensionSelect">Dimension:</label>
+                    <select id="dimensionSelect"></select>
+                </div>
+                <div class="control-group">
+                    <label for="valueSelect">Value:</label>
+                    <select id="valueSelect"></select>
+                </div>
+            </div>
+
+            <div class="stats-grid" id="statsGrid"></div>
+
+            <div class="legend-custom">
+                <div class="legend-item">
+                    <div class="legend-color nrt-color"></div>
+                    <span>NRT Pulse (Agile)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color fast-color"></div>
+                    <span>Fast Pipeline (Stable)</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color diff-color"></div>
+                    <span>Difference %</span>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <div class="chart-wrapper">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3 style="margin-bottom: 15px; color: #00d4ff;">📈 Difference Analysis</h3>
+                <div class="chart-wrapper" style="height: 250px;">
+                    <canvas id="diffChart"></canvas>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <h3 style="margin-bottom: 15px; color: #00d4ff;">📋 Detailed Data</h3>
+                <table id="dataTable">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>NRT Pulse</th>
+                            <th>Fast Pipeline</th>
+                            <th>Difference</th>
+                            <th>Diff %</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let rawData = [];
+        let allFilesData = {}; // Cache all loaded files
+        let mainChart = null;
+        let diffChart = null;
+        let currentFile = null; // Track currently selected file
+
+        // Known result files to try loading (since we can't list directory via HTTP)
+        const KNOWN_FILES = [
+            'comparison_results.platform.json',
+            'comparison_results.operating_system.json',
+            'comparison_results.license_model.json',
+            'comparison_results.audience.json',
+            'comparison_results.customer_segment.json',
+            'comparison_results.area.json',
+            'comparison_results.msft_tenant.json',
+            'comparison_results.endpoint.json',
+            'comparison_results.type.json'
+        ];
+
+        // Drop zone handling
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) loadFile(file);
+        });
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) loadFile(e.target.files[0]);
+        });
+
+        // Load ALL available comparison result files
+        async function loadAllFiles() {
+            const select = document.getElementById('resultFileSelect');
+            select.innerHTML = '';
+            
+            // Get base path from current page location
+            const basePath = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+            
+            // Try loading all known files in parallel
+            const loadPromises = KNOWN_FILES.map(async (file) => {
+                try {
+                    const res = await fetch(basePath + file);
+                    if (res.ok) {
+                        allFilesData[file] = await res.json();
+                        const displayName = file.replace('comparison_results.', '').replace('.json', '').replace(/_/g, ' ');
+                        return { file, displayName };
+                    }
+                } catch (e) {
+                    // File doesn't exist, ignore
+                }
+                return null;
+            });
+            
+            const results = await Promise.all(loadPromises);
+            const loadedFiles = results.filter(r => r !== null);
+            
+            // Populate dropdown with loaded files
+            loadedFiles.forEach(({ file, displayName }) => {
+                select.innerHTML += `<option value="${file}">${displayName}</option>`;
+            });
+            
+            console.log('Files loaded:', Object.keys(allFilesData).length, loadedFiles.map(f => f.file));
+            
+            // Load the first file by default (not merged)
+            if (loadedFiles.length > 0) {
+                const firstFile = loadedFiles[0].file;
+                currentFile = firstFile;
+                rawData = [...allFilesData[firstFile]];
+                select.value = firstFile;
+                initializeDashboard();
+            }
+        }
+
+        // Merge all loaded files into one combined dataset
+        function mergeAndShowAllData() {
+            rawData = [];
+            for (const [filename, data] of Object.entries(allFilesData)) {
+                // Add source file info to each record
+                const sourceName = filename.replace('comparison_results.', '').replace('.json', '').replace(/_/g, ' ');
+                data.forEach(record => {
+                    rawData.push({ ...record, _source: sourceName });
+                });
+            }
+            console.log('Merged data records:', rawData.length);
+            initializeDashboard();
+        }
+
+        // Handle file selection from dropdown - switch to single file view
+        document.getElementById('resultFileSelect').addEventListener('change', (e) => {
+            const filename = e.target.value;
+            console.log('File selected:', filename);
+            if (filename && allFilesData[filename]) {
+                currentFile = filename;
+                rawData = [...allFilesData[filename]]; // Create a copy to avoid mutation
+                console.log('Loaded data for', filename, ':', rawData.length, 'records');
+                initializeDashboard();
+            }
+        });
+
+        // Initialize on page load
+        loadAllFiles();
+
+        function loadFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    rawData = JSON.parse(e.target.result);
+                    initializeDashboard();
+                } catch (err) {
+                    alert('Invalid JSON file: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function initializeDashboard() {
+            document.getElementById('dropZone').classList.add('hidden');
+            document.getElementById('dashboard').classList.remove('hidden');
+
+            // Find dimension column (not hour, agile, fast, diff, diff_pct)
+            const standardCols = ['hour', 'agile', 'fast', 'diff', 'diff_pct'];
+            const dimensions = Object.keys(rawData[0] || {}).filter(k => !standardCols.includes(k));
+            
+            const dimSelect = document.getElementById('dimensionSelect');
+            dimSelect.innerHTML = dimensions.map(d => `<option value="${d}">${d}</option>`).join('');
+            dimSelect.addEventListener('change', updateValueSelect);
+            
+            updateValueSelect();
+        }
+
+        function updateValueSelect() {
+            const dim = document.getElementById('dimensionSelect').value;
+            const values = [...new Set(rawData.map(r => r[dim]))];
+            
+            const valueSelect = document.getElementById('valueSelect');
+            valueSelect.innerHTML = values.map(v => `<option value="${v}">${v}</option>`).join('');
+            valueSelect.addEventListener('change', updateCharts);
+            
+            updateCharts();
+        }
+
+        function updateCharts() {
+            const dim = document.getElementById('dimensionSelect').value;
+            const val = document.getElementById('valueSelect').value;
+            
+            const filtered = rawData.filter(r => r[dim] === val).sort((a, b) => new Date(a.hour) - new Date(b.hour));
+            
+            updateStats(filtered);
+            renderMainChart(filtered);
+            renderDiffChart(filtered);
+            renderTable(filtered);
+        }
+
+        function updateStats(data) {
+            const avgNrt = data.reduce((s, r) => s + r.agile, 0) / data.length;
+            const avgFast = data.reduce((s, r) => s + r.fast, 0) / data.length;
+            const avgDiff = ((avgNrt - avgFast) / avgFast * 100) || 0;
+            const maxDiff = Math.max(...data.map(r => Math.abs(r.diff_pct)));
+            
+            const statsGrid = document.getElementById('statsGrid');
+            statsGrid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value stat-neutral">${formatNumber(avgNrt)}</div>
+                    <div class="stat-label">Avg NRT Pulse</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ff6b6b;">${formatNumber(avgFast)}</div>
+                    <div class="stat-label">Avg Fast Pipeline</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value ${avgDiff >= 0 ? 'stat-positive' : 'stat-negative'}">${avgDiff.toFixed(2)}%</div>
+                    <div class="stat-label">Avg Difference</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" style="color: #ffd93d;">${maxDiff.toFixed(2)}%</div>
+                    <div class="stat-label">Max Difference</div>
+                </div>
+            `;
+        }
+
+        function formatNumber(num) {
+            if (num >= 1000000) return (num / 1000000).toFixed(2) + 'M';
+            if (num >= 1000) return (num / 1000).toFixed(1) + 'K';
+            return num.toFixed(0);
+        }
+
+        function renderMainChart(data) {
+            const ctx = document.getElementById('mainChart').getContext('2d');
+            
+            if (mainChart) mainChart.destroy();
+            
+            mainChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: data.map(r => r.hour),
+                    datasets: [
+                        {
+                            label: 'NRT Pulse',
+                            data: data.map(r => r.agile),
+                            borderColor: '#00d4ff',
+                            backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Fast Pipeline',
+                            data: data.map(r => r.fast),
+                            borderColor: '#ff6b6b',
+                            backgroundColor: 'rgba(255, 107, 107, 0.1)',
+                            fill: true,
+                            tension: 0.4,
+                            pointRadius: 4,
+                            pointHoverRadius: 6,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Difference %',
+                            data: data.map(r => r.diff_pct),
+                            borderColor: '#ffd93d',
+                            backgroundColor: 'rgba(255, 217, 61, 0.2)',
+                            fill: false,
+                            tension: 0.4,
+                            pointRadius: 3,
+                            pointHoverRadius: 5,
+                            borderWidth: 2,
+                            borderDash: [5, 5],
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            padding: 12,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (ctx) => {
+                                    if (ctx.dataset.yAxisID === 'y1') {
+                                        return `${ctx.dataset.label}: ${ctx.raw.toFixed(2)}%`;
+                                    }
+                                    return `${ctx.dataset.label}: ${formatNumber(ctx.raw)}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { color: '#888', maxTicksLimit: 12 }
+                        },
+                        y: {
+                            type: 'linear',
+                            position: 'left',
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { 
+                                color: '#888',
+                                callback: (val) => formatNumber(val)
+                            },
+                            title: {
+                                display: true,
+                                text: 'User Count',
+                                color: '#00d4ff'
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            position: 'right',
+                            grid: { drawOnChartArea: false },
+                            ticks: { 
+                                color: '#ffd93d',
+                                callback: (val) => val.toFixed(1) + '%'
+                            },
+                            title: {
+                                display: true,
+                                text: 'Difference %',
+                                color: '#ffd93d'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderDiffChart(data) {
+            const ctx = document.getElementById('diffChart').getContext('2d');
+            
+            if (diffChart) diffChart.destroy();
+            
+            const diffData = data.map(r => r.diff_pct);
+            const colors = diffData.map(d => d >= 0 ? 'rgba(0, 255, 136, 0.7)' : 'rgba(255, 71, 87, 0.7)');
+            
+            diffChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: data.map(r => r.hour),
+                    datasets: [{
+                        label: 'Difference %',
+                        data: diffData,
+                        backgroundColor: colors,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            callbacks: {
+                                label: (ctx) => `Diff: ${ctx.raw.toFixed(2)}%`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: '#888', maxTicksLimit: 12 }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { 
+                                color: '#888',
+                                callback: (val) => val + '%'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderTable(data) {
+            const tbody = document.querySelector('#dataTable tbody');
+            tbody.innerHTML = data.map(r => `
+                <tr>
+                    <td>${r.hour}</td>
+                    <td>${formatNumber(r.agile)}</td>
+                    <td>${formatNumber(r.fast)}</td>
+                    <td style="color: ${r.diff >= 0 ? '#00ff88' : '#ff4757'}">${formatNumber(r.diff)}</td>
+                    <td style="color: ${r.diff_pct >= 0 ? '#00ff88' : '#ff4757'}">${r.diff_pct.toFixed(2)}%</td>
+                </tr>
+            `).join('');
+        }
+
+        // Auto-load JSON file on page load
+        function autoLoadData() {
+            // Try to load comparison_results.json from same directory
+            fetch('comparison_results.json')
+                .then(r => {
+                    if (!r.ok) throw new Error('File not found');
+                    return r.json();
+                })
+                .then(data => {
+                    rawData = data;
+                    initializeDashboard();
+                })
+                .catch(err => {
+                    console.log('Auto-load failed, showing drop zone:', err.message);
+                    // Show drop zone if auto-load fails
+                });
+        }
+
+        // Auto-load on page load
+        autoLoadData();
+    </script>
+</body>
+</html>

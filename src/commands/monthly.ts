@@ -1,7 +1,7 @@
 // Monthly report command — aggregate by month
 
 import pc from 'picocolors'
-import { loadAllSessions, type LoadOptions } from '../data/loader.js'
+import { loadAllSessions, type LoadOptions, type Provider } from '../data/loader.js'
 import { calculateCost } from '../cost/pricing.js'
 import { createTable, printTable } from '../ui/table.js'
 import {
@@ -10,6 +10,7 @@ import {
   formatCostColored,
   formatTokens,
   formatMonth,
+  getProviderLabel,
 } from '../ui/format.js'
 import type { MonthlyReport, SessionData } from '../data/types.js'
 
@@ -42,7 +43,7 @@ export function buildMonthlyReports(sessions: SessionData[]): MonthlyReport[] {
       .sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'unknown'
 
     const estimatedCost = monthSessions.reduce(
-      (sum, s) => sum + calculateCost(s.model, s.outputTokens, s.estimatedInputTokens),
+      (sum, s) => sum + calculateCost(s.model, s.outputTokens, s.estimatedInputTokens, s.cacheReadTokens, s.cacheCreationTokens),
       0,
     )
 
@@ -75,7 +76,8 @@ export function runMonthly(opts: LoadOptions & { json?: boolean }): void {
     return
   }
 
-  console.log(pc.bold(`\n📅 GitHub Copilot CLI — Monthly Usage Report\n`))
+  const providerLabel = getProviderLabel(opts.provider)
+  console.log(pc.bold(`\n📅 ${providerLabel} — Monthly Usage Report\n`))
 
   const table = createTable([
     { header: 'Month', align: 'left' },

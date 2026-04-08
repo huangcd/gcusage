@@ -1,8 +1,8 @@
 # gcusage
 
-📊 **GitHub Copilot CLI usage tracker** — analyze token usage and costs from local data.
+📊 **AI coding agent usage tracker** — analyze token usage and costs from local data.
 
-Inspired by [ccusage](https://github.com/ryoppippi/ccusage) (11.8k⭐). **100% offline, zero telemetry.**
+Supports **GitHub Copilot CLI** and **Claude Code**. Inspired by [ccusage](https://github.com/ryoppippi/ccusage) (11.8k⭐). **100% offline, zero telemetry.**
 
 ## Features
 
@@ -10,8 +10,9 @@ Inspired by [ccusage](https://github.com/ryoppippi/ccusage) (11.8k⭐). **100% o
 - 💬 **Session breakdown** — per-session details with repo, model, tools
 - 🤖 **Model analysis** — cost distribution across models with visual share bars
 - 💰 **Cost estimation** — based on known model pricing
-- 🔒 **100% offline** — reads only `~/.copilot/` local data, never sends anything externally
+- 🔒 **100% offline** — reads only `~/.copilot/` and `~/.claude/` local data, never sends anything externally
 - 📋 **JSON export** — `--json` flag for scripting and automation
+- 🔀 **Multi-provider** — unified view across Copilot CLI and Claude Code
 
 ## Quick Start
 
@@ -27,7 +28,7 @@ gcusage
 ## Usage
 
 ```bash
-gcusage              # Daily report (default)
+gcusage              # Daily report — all providers (default)
 gcusage daily        # Daily token usage and costs
 gcusage monthly      # Monthly aggregated report
 gcusage session      # Per-session breakdown
@@ -37,6 +38,7 @@ gcusage models       # Per-model usage distribution
 ### Options
 
 ```bash
+-p, --provider <p>   # Data source: copilot, claude, or all (default: all)
 --since YYYYMMDD     # Filter sessions since date
 --until YYYYMMDD     # Filter sessions until date
 --json               # Output as JSON
@@ -45,11 +47,14 @@ gcusage models       # Per-model usage distribution
 ### Examples
 
 ```bash
-# Last 7 days
+# All providers — last 7 days
 gcusage --since 20260317
 
-# March 2026 as JSON
-gcusage monthly --since 20260301 --until 20260331 --json
+# Claude Code only
+gcusage -p claude
+
+# Copilot only — March 2026 as JSON
+gcusage monthly -p copilot --since 20260301 --until 20260331 --json
 
 # Session details for this week
 gcusage session --since 20260320
@@ -72,7 +77,9 @@ gcusage session --since 20260320
 
 ## Data Sources
 
-gcusage reads from **local Copilot CLI data only**:
+gcusage reads from **local data only** — no network requests, ever.
+
+### GitHub Copilot CLI (`~/.copilot/`)
 
 | File | Data |
 |------|------|
@@ -80,16 +87,24 @@ gcusage reads from **local Copilot CLI data only**:
 | `~/.copilot/session-state/<id>/workspace.yaml` | Session metadata (repo, branch, summary) |
 | `~/.copilot/config.json` | Current model selection |
 
+### Claude Code (`~/.claude/`)
+
+| File | Data |
+|------|------|
+| `~/.claude/stats-cache.json` | Daily activity, per-model tokens, aggregate usage |
+| `~/.claude/history.jsonl` | Per-message history with session IDs, projects |
+
 ### Token Estimation
 
-- **Output tokens**: Direct from `assistant.message.data.outputTokens`
+- **Copilot output tokens**: Direct from `assistant.message.data.outputTokens`
+- **Claude output tokens**: From `stats-cache.json` daily model token aggregates
 - **Input tokens**: Estimated from user message content (~4 chars/token)
 - **Cost**: Calculated per-model using known pricing tables
 
 ## Privacy
 
 - ✅ **100% offline** — never connects to any external service
-- ✅ **Read-only** — only reads Copilot CLI's local files
+- ✅ **Read-only** — only reads Copilot CLI and Claude Code local files
 - ✅ **No telemetry** — zero analytics, zero tracking, zero data collection
 - ✅ **Open source** — MIT license, audit the code yourself
 

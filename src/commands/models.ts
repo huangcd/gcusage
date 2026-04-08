@@ -1,7 +1,7 @@
 // Models report command — per-model breakdown
 
 import pc from 'picocolors'
-import { loadAllSessions, type LoadOptions } from '../data/loader.js'
+import { loadAllSessions, type LoadOptions, type Provider } from '../data/loader.js'
 import { calculateCost } from '../cost/pricing.js'
 import { createTable, printTable } from '../ui/table.js'
 import {
@@ -9,6 +9,7 @@ import {
   formatCost,
   formatCostColored,
   formatTokens,
+  getProviderLabel,
 } from '../ui/format.js'
 import type { ModelReport, SessionData } from '../data/types.js'
 
@@ -35,7 +36,7 @@ export function buildModelReports(sessions: SessionData[]): ModelReport[] {
     }
 
     const estimatedCost = modelSessions.reduce(
-      (sum, s) => sum + calculateCost(s.model, s.outputTokens, s.estimatedInputTokens),
+      (sum, s) => sum + calculateCost(s.model, s.outputTokens, s.estimatedInputTokens, s.cacheReadTokens, s.cacheCreationTokens),
       0,
     )
 
@@ -67,7 +68,8 @@ export function runModels(opts: LoadOptions & { json?: boolean }): void {
     return
   }
 
-  console.log(pc.bold(`\n🤖 GitHub Copilot CLI — Model Usage Report\n`))
+  const providerLabel = getProviderLabel(opts.provider)
+  console.log(pc.bold(`\n🤖 ${providerLabel} — Model Usage Report\n`))
 
   const table = createTable([
     { header: 'Model', align: 'left' },

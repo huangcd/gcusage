@@ -1,7 +1,7 @@
 // Session report command — per-session breakdown
 
 import pc from 'picocolors'
-import { loadAllSessions, type LoadOptions } from '../data/loader.js'
+import { loadAllSessions, type LoadOptions, type Provider } from '../data/loader.js'
 import { calculateCost } from '../cost/pricing.js'
 import { createTable, printTable } from '../ui/table.js'
 import {
@@ -10,6 +10,7 @@ import {
   formatTokens,
   formatDuration,
   truncate,
+  getProviderLabel,
 } from '../ui/format.js'
 import type { SessionData } from '../data/types.js'
 
@@ -33,7 +34,8 @@ export function runSession(opts: LoadOptions & { json?: boolean }): void {
     return
   }
 
-  console.log(pc.bold(`\n💬 GitHub Copilot CLI — Session Report\n`))
+  const providerLabel = getProviderLabel(opts.provider)
+  console.log(pc.bold(`\n💬 ${providerLabel} — Session Report\n`))
 
   const table = createTable([
     { header: 'Session ID', align: 'left' },
@@ -55,7 +57,7 @@ export function runSession(opts: LoadOptions & { json?: boolean }): void {
       ? formatDuration(s.endTime.getTime() - s.startTime.getTime())
       : pc.dim('—')
 
-    const cost = calculateCost(s.model, s.outputTokens, s.estimatedInputTokens)
+    const cost = calculateCost(s.model, s.outputTokens, s.estimatedInputTokens, s.cacheReadTokens, s.cacheCreationTokens)
     const repo = s.repository ? truncate(s.repository, 30) : pc.dim('—')
 
     table.push([

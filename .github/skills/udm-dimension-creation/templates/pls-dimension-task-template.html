@@ -1,0 +1,63 @@
+<h2>Overview</h2>
+<p>Publish dimension contract(s) to PLSInterfaces:</p>
+<ul>
+{DimensionList}
+</ul>
+
+<h2>Context</h2>
+<ul>
+<li><strong>Parent ADO:</strong> <a href="https://o365exchange.visualstudio.com/IDEAs/_workitems/edit/{ParentAdoId}">{ParentAdoId}</a></li>
+<li><strong>NitroUMDP PR:</strong> <a href="https://dev.azure.com/o365exchange/O365%20Core/_git/NitroUMDP/pullrequest/{PrId}">PR #{PrId}</a> (may still be pending merge)</li>
+</ul>
+
+<h2>Workflow</h2>
+<ol>
+<li>📝 <strong>You create draft PR</strong> - Implement dimension contract based on master branch</li>
+<li>✅ <strong>NitroUMDP PR merges</strong> - Dimension definition becomes available</li>
+<li>🔄 <strong>Pipeline upgrades package</strong> - Automatically upgrades @labs/datacontracts on your branch</li>
+<li>✅ <strong>Pipeline publishes PR</strong> - Marks your draft PR ready for review</li>
+</ol>
+
+<h2>Implementation Instructions</h2>
+
+<p><strong>⚠️ Important:</strong> Create a draft PR from your branch to master. The pipeline will upgrade the <code>@labs/datacontracts</code> package on your branch after the NitroUMDP PR merges.</p>
+
+<h3>1. Create a new branch from master</h3>
+<p>Create a feature branch from master in PLSInterfaces repository.</p>
+
+<h3>2. Update UDMContracts/src/dimensions.ts</h3>
+<p>Add dimension contract class(es) following this pattern. <strong>Repeat for each dimension listed above.</strong></p>
+
+<pre><code>// Pattern: Replace {DimensionName} with actual dimension name (e.g., InputMethod, DeploymentRing)
+@contracts.dataContractClass({
+    name: 'Dim_IDEAS{DimensionName}',
+    version: 1,
+    partitions: ['ROW', 'EUDB'],
+    description: '{DimensionName} dimension',
+})
+export class Dim_IDEAS{DimensionName}_v1 extends DataContract {
+    @contracts.column({ type: 'string', description: '{DimensionName} normalized value' })
+    {DimensionName}: string;
+
+    @contracts.column({ type: 'long', description: '{DimensionName} dimension key' })
+    {DimensionName}Key: bigint;
+}
+</code></pre>
+
+<h3>3. Export the dimension(s)</h3>
+<p>Ensure all new classes are exported from the dimensions module.</p>
+
+<h3>4. Create a Draft PR</h3>
+<p>Create a <strong>draft</strong> pull request from your branch to master. The pipeline will find your draft PR and upgrade the package.</p>
+
+<h2>Reference</h2>
+<ul>
+<li><strong>Pattern PR:</strong> <a href="https://o365exchange.visualstudio.com/O365%20Core/_git/PLSInterfaces/pullrequest/4817901">PR #4817901</a> (InputMethod and DeploymentRing dimensions)</li>
+</ul>
+
+<h2>Acceptance Criteria</h2>
+<ul>
+<li>[ ] Dim_IDEAS{DimensionName}_v1 class added for <strong>each</strong> dimension listed above</li>
+<li>[ ] Partitions set to ['ROW', 'EUDB']</li>
+<li>[ ] Draft PR created and linked to this work item</li>
+</ul>

@@ -1,0 +1,369 @@
+{
+  "version": "1.0",
+  "description": "Trigger accuracy evals for all NitroUMDP skills. Tests whether AI correctly matches user prompts to the right skill.",
+  "evals": [
+    {
+      "skill_name": "agile-metric-dependency-tracing",
+      "should_trigger": [
+        "trace metric dependencies for CopilotAgents RL28dAU",
+        "what fields does RL28dAU depend on in the CUUD pipeline?",
+        "show me the field lineage from IDEASRapidIQ to NitroUMDP for BizChat metrics",
+        "I need to trace where the WinCopilotMAU metric gets its raw data from",
+        "which external data sources feed into the ActiveUsage metric?"
+      ],
+      "should_not_trigger": [
+        "create a new dimension for DeploymentRing",
+        "update the ESA documentation for CopilotAgents",
+        "what's the current value of BizChat MAU in ClickHouse?",
+        "onboard a new telemetry data source for Teams",
+        "convert the Agile metric to UDM format end-to-end"
+      ]
+    },
+    {
+      "skill_name": "agile-to-udm",
+      "should_trigger": [
+        "convert CopilotAgents Agile metric to UDM",
+        "make the RL28dAU metric adhere to unified data model",
+        "full UDM onboarding for the BizChat ActiveUsage metric",
+        "trace and create dimensions for CopilotAgents metric end-to-end",
+        "I want to do the complete workflow from Agile metric to UDM dimensions"
+      ],
+      "should_not_trigger": [
+        "just trace metric dependencies, don't create anything",
+        "create a dimension from this CSV file I have",
+        "propagate the existing Platform dimension to OutlookDAB pipeline",
+        "update the ESA for CopilotAgents",
+        "help me write a Transform for this business logic"
+      ]
+    },
+    {
+      "skill_name": "alwayson-dev",
+      "should_trigger": [
+        "create a new ScopeConnector in the AlwaysOn package",
+        "modify the pipeline builder for standard dimensions",
+        "I need to test my AlwaysOn infra changes in NitroUMDP",
+        "add a new standard dimension to the AlwaysOn package",
+        "update the DefaultSNDConfigResources in @labs/alwayson"
+      ],
+      "should_not_trigger": [
+        "create a DA pipeline for new telemetry data",
+        "propagate the Platform dimension to BizChat pipeline",
+        "run E2E test for my pipeline changes",
+        "fix the production ADF pipeline failure",
+        "create a new skill for the team"
+      ]
+    },
+    {
+      "skill_name": "azure-devops",
+      "should_trigger": [
+        "create an ADO work item for the dimension task",
+        "help me create a PR with the right description template",
+        "query my active work items tagged NitroHelix",
+        "update the ADO ticket #7050627 with new details",
+        "list all bugs assigned to me in the TechExcellence area"
+      ],
+      "should_not_trigger": [
+        "create a GitHub issue for this bug",
+        "push my branch to the remote repository",
+        "review my code changes for quality issues",
+        "deploy the test ADF for pipeline validation",
+        "check the ClickHouse query results"
+      ]
+    },
+    {
+      "skill_name": "clickhouse-validation",
+      "should_trigger": [
+        "compare NRT Pulse vs Fast Pipeline metrics in ClickHouse",
+        "validate dimension data consistency between Stable and NRT",
+        "query DORA ClickHouse to check if BizChat metrics match",
+        "are the Stable and NRT Pulse numbers aligned for OutlookDAB?",
+        "run a ClickHouse comparison for the CopilotAgents dimension"
+      ],
+      "should_not_trigger": [
+        "create a data validation pipeline with MetricDiff",
+        "query ClickHouse for daily active users",
+        "export test ADF results to ClickHouse",
+        "trace metric dependencies from DORA",
+        "check the ADF pipeline status for my test deployment"
+      ]
+    },
+    {
+      "skill_name": "cuud-validation",
+      "should_trigger": [
+        "validate my CUUD code changes before merging",
+        "test the CUUD pipeline with my changes",
+        "run the CUUD validation autopilot",
+        "deploy and test my CUUD changes in test ADF",
+        "check if my CUUD view is available after deployment"
+      ],
+      "should_not_trigger": [
+        "validate my DA pipeline changes",
+        "test the BizChat pipeline",
+        "create a new CUUD pipeline from scratch",
+        "trace metric dependencies through the CUUD layer",
+        "onboard a new data source into the system"
+      ]
+    },
+    {
+      "skill_name": "data-onboarding",
+      "should_trigger": [
+        "onboard new Teams telemetry data into Nitro",
+        "create a DA pipeline for CopilotAgents server actions",
+        "I need to acquire external data from a new source",
+        "build an ingestion pipeline for new product telemetry",
+        "create an AV pipeline for the BizChat hourly data",
+        "create a CAAU pipeline for aggregation",
+        "create an Outcome pipeline for usage metrics"
+      ],
+      "should_not_trigger": [
+        "test my existing BizChat pipeline",
+        "create a new dimension from CSV data",
+        "fix the production pipeline failure",
+        "update the ESA documentation",
+        "validate my pipeline data against production"
+      ]
+    },
+    {
+      "skill_name": "data-validation",
+      "should_trigger": [
+        "create a DataValidationBuilder config to compare prod vs test streams",
+        "I need to set up a MetricDiff pipeline using constructStreamRead for BizChat",
+        "help me write a DataValidation config with count and countDistinct aggregations",
+        "create a data validation pipeline comparing production and test structured streams",
+        "set up DataValidationBuilder with ClickHouse export to check my test output"
+      ],
+      "should_not_trigger": [
+        "compare NRT Pulse vs Stable in ClickHouse",
+        "test my pipeline E2E in test ADF",
+        "validate my CUUD code changes",
+        "query ClickHouse to check BizChat daily active users",
+        "create a new DA pipeline for onboarding Teams telemetry"
+      ]
+    },
+    {
+      "skill_name": "dimension-value-management",
+      "should_trigger": [
+        "I got an AggreUnmatched ICM alert for a new dimension value",
+        "there are unmatched dimension values in ClickHouse we need to map",
+        "new dimension value appeared that needs mapping in the CSV",
+        "handle the snd_alert for unmatched DeploymentRing values",
+        "EmptyCheck failure for the AppPlatform dimension"
+      ],
+      "should_not_trigger": [
+        "create a brand new dimension called IDEAsTestMode",
+        "propagate the Platform dimension to BizChat pipeline",
+        "update the dimension CSV with new MurmurHash3 keys from scratch",
+        "create a ScopeConnector for a new dimension",
+        "trace which dimensions a metric depends on"
+      ]
+    },
+    {
+      "skill_name": "esa-update",
+      "should_trigger": [
+        "update the ESA for CopilotAgents metric",
+        "create a new Event Schema Agreement in IDEAsComSchema",
+        "add new fields to the existing ESA constraints",
+        "continue the ESA update from my constraints file",
+        "update ESA documentation for the BizChat telemetry"
+      ],
+      "should_not_trigger": [
+        "trace metric dependencies from IDEASRapidIQ",
+        "create a wiki page for the new outcome",
+        "update the PR description template",
+        "onboard new data from a telemetry source",
+        "create a new dimension from CSV mapping data"
+      ]
+    },
+    {
+      "skill_name": "flow-control",
+      "should_trigger": [
+        "I need to rollback the changes from the last multi-step workflow",
+        "undo the infrastructure changes from my failed deployment",
+        "provide transactional guarantees for this multi-step operation",
+        "roll back the code and infra changes from the failed test",
+        "how do I recover from a partially completed workflow?"
+      ],
+      "should_not_trigger": [
+        "fix the production pipeline failure",
+        "revert my git commit",
+        "cancel the running ADF pipeline",
+        "undo my last file edit",
+        "how do I handle errors in my skill?"
+      ]
+    },
+    {
+      "skill_name": "helixcut",
+      "should_trigger": [
+        "edit this screen recording to cut out the waiting parts",
+        "create a demo video for our feature walkthrough",
+        "add voiceover narration to my screen recording",
+        "generate an animated presentation video using Remotion",
+        "trim the demo video and add subtitles"
+      ],
+      "should_not_trigger": [
+        "create an SVG diagram of the pipeline architecture",
+        "generate a visual infographic of our metrics",
+        "take a screenshot of the current page",
+        "create a markdown documentation file",
+        "build a dashboard to display data"
+      ]
+    },
+    {
+      "skill_name": "nitro-test",
+      "should_trigger": [
+        "test my BizChat pipeline changes E2E",
+        "deploy test ADF for the OutlookDAB pipeline",
+        "run the scaffolding test for my PR changes",
+        "ADF quota is full, help me delete old test ADFs",
+        "troubleshoot why my test pipeline is failing",
+        "create an E2E test for the TeamsCopilot pipeline",
+        "submit a SCOPE job to validate my view"
+      ],
+      "should_not_trigger": [
+        "create a new DA pipeline for Teams data",
+        "compare prod vs test data with MetricDiff",
+        "write a unit test for my TypeScript function",
+        "validate my CUUD code changes",
+        "check the production ADF pipeline status"
+      ]
+    },
+    {
+      "skill_name": "nitro-v2-authoring",
+      "should_trigger": [
+        "implement this business logic as a Nitro V2 Transform",
+        "convert this SCOPE script to TypeScript Transform code",
+        "add a new dimension column using withColumn in Transform",
+        "translate SCOPE to Nitro V2 TypeScript",
+        "write a groupBy aggregation in Transform syntax",
+        "help me fix this Nitro V2 Transform that has a bug"
+      ],
+      "should_not_trigger": [
+        "create a new DA pipeline for data onboarding",
+        "run E2E test for my pipeline",
+        "create a new ScopeConnector in AlwaysOn",
+        "onboard new telemetry data into Nitro",
+        "trace metric dependencies for CopilotAgents"
+      ]
+    },
+    {
+      "skill_name": "oncall-automation",
+      "should_trigger": [
+        "triage this ICM incident for the Nitro pipeline",
+        "data is missing for BizChat metrics today, help me investigate",
+        "metrics dropped for OutlookDAB, what happened?",
+        "I'm on-call and need to handle this data quality issue",
+        "help me extract info from ICM #12345678"
+      ],
+      "should_not_trigger": [
+        "test my pipeline changes in test ADF",
+        "create a new data pipeline for onboarding",
+        "compare NRT Pulse vs Stable metrics",
+        "fix a bug in my Transform code",
+        "create an ADO work item for the team"
+      ]
+    },
+    {
+      "skill_name": "outcome-wiki-generator",
+      "should_trigger": [
+        "create a wiki page for the new BizChat outcome",
+        "generate documentation markdown for the CopilotAgents outcome",
+        "I need wiki docs for the outcome I just created",
+        "write the wiki for the ActiveUsage outcome",
+        "create outcome documentation"
+      ],
+      "should_not_trigger": [
+        "update the ESA documentation for CopilotAgents",
+        "create a PR with the right description template",
+        "write a README for my new skill",
+        "generate an SVG infographic",
+        "create markdown notes for my meeting"
+      ]
+    },
+    {
+      "skill_name": "pr-review-rule",
+      "should_trigger": [
+        "add a PR review rule to check for missing error handling",
+        "create a new PRAssistant review skill",
+        "add a copilot review check for TypeScript best practices",
+        "create a PR review rule that flags hardcoded paths",
+        "deploy a new automated PR check"
+      ],
+      "should_not_trigger": [
+        "review my PR for code quality",
+        "create a new agent skill for data onboarding",
+        "add a comment to my pull request",
+        "fix the MerlinBot review findings",
+        "update the PR description template"
+      ]
+    },
+    {
+      "skill_name": "skill-authoring",
+      "should_trigger": [
+        "create a new skill for automating outcome registration",
+        "my skill isn't triggering correctly, help me fix it",
+        "this skill is too long, help me refactor it",
+        "what's the correct SKILL.md format?",
+        "move the detailed examples to references folder",
+        "validate my skill against the authoring standards"
+      ],
+      "should_not_trigger": [
+        "create a PR review rule",
+        "create a new data pipeline",
+        "test my BizChat pipeline",
+        "write TypeScript Transform code",
+        "create an ADO work item"
+      ]
+    },
+    {
+      "skill_name": "svg-infographic",
+      "should_trigger": [
+        "create an SVG diagram of the pipeline architecture",
+        "make a visual infographic showing our metric flow",
+        "generate an SVG chart for the team dashboard",
+        "convert this data into a visual diagram",
+        "create a visual documentation diagram for the onboarding process"
+      ],
+      "should_not_trigger": [
+        "create a demo video for the feature",
+        "take a screenshot of the page",
+        "generate a markdown table from this data",
+        "create a draw.io diagram of the workflow",
+        "build a dashboard to display metrics"
+      ]
+    },
+    {
+      "skill_name": "udm-dimension-creation",
+      "should_trigger": [
+        "create a new dimension called IDEAsAppPlatform from this CSV",
+        "process the Dimension_TestMode ADO work item",
+        "I have a CSV for dimension mapping, help me create the dimension",
+        "create the IDEAsDeploymentRing dimension with ScopeConnector",
+        "generate CSV files and TypeScript for a new standard dimension"
+      ],
+      "should_not_trigger": [
+        "propagate the existing Platform dimension to BizChat pipeline",
+        "add new values to an existing dimension CSV",
+        "handle the AggreUnmatched ICM for unmatched dimension values",
+        "trace which dimensions a metric depends on",
+        "modify the AlwaysOn ScopeConnector code"
+      ]
+    },
+    {
+      "skill_name": "udm-dimension-propagation",
+      "should_trigger": [
+        "propagate the Platform dimension to OutlookDAB pipeline",
+        "add DeploymentRingKey to the BizChat pipeline SND config",
+        "pass the AppPlatform dimension through to the TeamsCopilot asset",
+        "update pipeline SND config for the new dimension",
+        "propagate dimensions to the Outcome MetaConfig"
+      ],
+      "should_not_trigger": [
+        "create a new dimension called IDEAsTestMode from CSV",
+        "generate the ScopeConnector TypeScript for a new dimension",
+        "handle unmatched dimension values from ICM alert",
+        "create a data pipeline for new telemetry",
+        "test the BizChat pipeline in test ADF"
+      ]
+    }
+  ]
+}

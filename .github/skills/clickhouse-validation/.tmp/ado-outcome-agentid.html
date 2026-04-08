@@ -1,0 +1,17 @@
+<h2>Background</h2>
+<p>When trying to calculate Outcomes based on AgentId (e.g., ActiveInLast7DaysCopilotStudioAgent, ReturningDailyCopilotStudioAgent), the UsageOutcomeTimeStampReducer throws an error:</p>
+
+<pre>
+User Error: UsageOutcomeTimeStampReducer requires entityId to be UserId or DeviceId.
+</pre>
+
+<p>The reducer currently only accepts UserId or DeviceId, but not AgentId as the entity identifier.</p>
+
+<h2>Question</h2>
+<p>How can we support AgentId as an entityId for Outcome calculations? Current workaround suggestion is to rename AgentId to DeviceId before Outcome and rename it back after, but this seems suboptimal.</p>
+
+<h2>Request</h2>
+<p>Please investigate and advise on the proper approach to enable Outcome calculations using AgentId as the entityId.</p>
+
+<h2>Reference</h2>
+<p>Teams chat discussion between Rachit Raj, Meng Chen, Qiaoyun, and Chongdi Huang regarding this issue.</p>
